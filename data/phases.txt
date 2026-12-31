@@ -1,0 +1,278 @@
+# Phase kích hoạt bất kỳ lúc nào
+Không có thứ tự cố định. Phase chỉ hiện khi người chơi kích hoạt hoặc khi có sự kiện.
+
+Ban ngày - Thương Phán Xét (Kỵ Sỹ):
+Trước khi chốt vote buổi Trưa: lật bài và đâm 1 người. Đâm trúng thú thì thú chết, không trúng thì Kỵ Sỹ chết. Sau đó hết ngày.
+
+Sau Hành quyết - Thánh Nữ:
+Lật bài và hi sinh để đổi kết quả Sống/Chết, rồi lật bài 1 người khác. Không dùng được khi chính Thánh Nữ lên giàn.
+
+Ban ngày - Người Hòa Bình:
+Hi sinh 1/2 số mạng còn lại để lật bài lộ vai.
+
+Khi Trưởng Làng chết - Trưởng Làng:
+Mọi người vote chọn Trưởng Làng mới.
+
+# Phase theo thứ tự
+
+Ngày 0 - Chuẩn bị:
+Mọi người có thể tự do chat, chọn seat.
+Quản trò sẽ setup game [roles, ...]
+Quản trò thông báo những lưu ý của ván.
+
+Ngày 0 - Trưởng Làng:
+Mọi người vote chọn 1 người làm Trưởng Làng.
+
+Đêm 1 - Pick role:
+Mỗi người chọn 1 lá bài úp để nhận vai. Lá đã có người chọn thì người khác không chọn được.
+Ai chưa chọn khi Quản trò bấm Next thì nhận ngẫu nhiên 1 lá còn lại.
+
+Đêm 1 - Siêu Trộm:
+Chọn 1 vai trong các lá còn dư, rồi dậy theo vai mới.
+
+Đêm 1 - Song Sinh:
+Dậy nhận mặt nhau.
+
+Đêm 1 - Nhân Bản Hắc Ám:
+Chọn 1 người và giữ mạng cho người đó 3 đêm 3 ngày.
+
+Đêm 1 - Thợ Săn Báo Thù:
+Chỉ ra cha mẹ.
+
+Đêm 1 - Kiếm Sỹ:
+Chọn 1 vũ khí.
+
+Đêm 1 - Thuật Sỹ:
+Chọn 1 vũ khí, sau Kiếm Sỹ.
+
+Đêm 1 - Khiên Phản Vệ (Nhím):
+Người giữ khiên chọn kích gai đêm nay hay không. Kích gai thì ai tác động lên người này sẽ chết.
+
+Đêm 1 - Pháp Sư Đen:
+Dậy trước vào đêm lẻ. Bốc, đổi hoặc xài 1 bảo vật.
+
+Đêm 1 - Tuần Tra Viên:
+Chọn 1 người để khóa chức năng.
+
+Đêm 1 - Hồn Sư:
+Được biết Sói là ai. Chọn Tráo mệnh hoặc Xích hồn.
+
+Đêm 1 - Hỗn Nguyên Sư:
+Chọn 2 người để hoán đổi cái chết.
+
+Đêm 1 - Kẻ Phản Bội:
+Hoán đổi vai với 1 người.
+
+Đêm 1 - Bảo Vệ:
+Chọn Quỷ chú hoặc Thánh chú, rồi chọn người.
+
+Đêm 1 - Tu Sỹ Nguyền:
+Chọn Khiên thánh hoặc Con Bệnh.
+
+Đêm 1 - Luyện Thú Sư:
+Giữ thú cho mình hoặc gửi đến nhà người khác.
+
+Đêm 1 - Hiến Tế Sư:
+Chọn 1 người để hiến tế. Người đó đồng ý hoặc không.
+
+Đêm 1 - Sói Luân Hồi:
+Chọn 1 người để chuyển sinh.
+
+Đêm 1 - Sói Hình Nhân:
+Chọn chủ nhân.
+
+Đêm 1 - Sói Tước Phép:
+Chọn Tiên Tri hoặc Bảo Vệ, rồi đoán 1 người.
+
+Đêm 1 - Sói Đoạt Hồn:
+Chọn 1 trong 2 chức năng: nguyền sau khi Sói Trùm chết, hoặc hút phiếu mỗi đêm.
+
+Đêm 1 - Sói Bí Ẩn:
+Chọn chức năng ngẫu nhiên.
+
+Đêm 1 - Bầy Sói:
+Các Sói dậy cùng nhau, chọn 1 người theo số đông rồi cắn. Hòa thì đêm đó không cắn.
+
+Đêm 1 - Sói Ký Sinh:
+Chọn 1 vật chủ.
+
+Đêm 1 - Sói Độc:
+Chọn 1 người để đầu độc.
+
+Đêm 1 - Mật Vụ Sói:
+Dậy riêng, xem bài 1 người.
+
+Đêm 1 - Sói Hoang:
+Dậy riêng, được thấy vết cắn của Sói. Có thể cắn 1 người.
+
+Đêm 1 - Bình Ma Thuật (Phù Thủy):
+Người giữ bình thấy vết cắn, chọn cứu hoặc giết.
+
+Đêm 1 - Nữ Cung Thủ:
+Bắn tên hoặc không.
+
+Đêm 1 - Sứ Giả Tử Thần:
+Chọn 1 người và đoán chức năng của người đó.
+
+Đêm 1 - Quạ Báo Tử:
+Gọi hồn 1 người hoặc nói láo.
+
+Đêm 1 - Tiên Tri Sinh Mệnh:
+Soi 2 người xem có cùng phe không.
+
+Đêm 1 - Tín Đồ:
+Dậy cùng nhau, quyết định có triệu hồi Quỷ Vương hay không.
+
+Đêm 1 - Cupid [end đêm]:
+Thông báo có bị bắt hay chưa.
+
+Ngày 1 - Sáng:
+Quản trò thông báo người chết trong đêm, tính cả người bị kéo theo.
+Mọi người thảo luận.
+
+Ngày 1 - Trưa:
+2 phút để mọi người vote người bị nghi ngờ: click vào người trên bàn chơi > Vote.
+Lựa chọn sau sẽ thay lựa chọn trước.
+
+Ngày 1 - Biện hộ:
+Nhiều người cùng có số phiếu nhiều nhất: hiện kết quả hòa giữa bàn trong 1 phút.
+Ngược lại, tên người có nhiều phiếu nhất hiện giữa bàn và người đó có 2 phút để biện hộ.
+
+Ngày 1 - Hành quyết:
+2 phút để mọi người vote Sống/Chết. Tổng phiếu Sống/Chết hiện bên vùng Quản trò.
+Phiếu Chết / tổng tất cả phiếu > 0.5 thì người đó chết, không được thao tác trong game nữa.
+Kết quả hiện giữa bàn trong 1 phút.
+
+Ngày 1 - Chiều:
+Quản trò thông báo người chết buổi chiều. Hết ngày, ngừng mọi trao đổi.
+
+Đêm 2 - Couple:
+Dậy nói chuyện với nhau.
+
+Đêm 2 - Tập Sự:
+Nhận vai của người chết đầu tiên, nếu có.
+
+Đêm 2 - Kiếm Sỹ:
+Nếu Thuật Sỹ đã chết: đổi sang vũ khí còn lại.
+
+Đêm 2 - Thuật Sỹ:
+Nếu Kiếm Sỹ đã chết: đổi sang vũ khí còn lại.
+
+Đêm 2 - Khiên Phản Vệ (Nhím):
+Chọn kích gai hay không, nếu còn lượt.
+
+Đêm 2 - Pháp Sư Trắng:
+Dậy trước vào đêm chẵn. Bốc, đổi hoặc xài 1 bảo vật.
+
+Đêm 2 - Tuần Tra Viên:
+Chọn 1 người để khóa chức năng.
+
+Đêm 2 - Hồn Sư:
+Xích hồn 2 người, cách một đêm mới dùng lại được.
+
+Đêm 2 - Hỗn Nguyên Sư:
+Chọn 2 người khác lượt trước.
+
+Đêm 2 - Kẻ Phản Bội:
+Hoán đổi vai với 1 người.
+
+Đêm 2 - Bảo Vệ:
+Quỷ chú: người đã chọn vẫn được bảo vệ. Thánh chú: nghỉ, đêm sau chọn tiếp.
+
+Đêm 2 - Tu Sỹ Nguyền:
+Dùng Khiên thánh nếu Đêm 1 chưa dùng.
+
+Đêm 2 - Luyện Thú Sư:
+Được báo thú còn hay chết, rồi giữ hoặc gửi thú.
+
+Đêm 2 - Hiến Tế Sư:
+Chọn 1 người để hiến tế.
+
+Đêm 2 - Sói Tước Phép:
+Đoán 1 người, nếu chưa cướp được chức năng.
+
+Đêm 2 - Sói Nguyền:
+Nếu Sói Trùm vừa chết: chọn 1 người, người đó thành Sói vào đêm sau.
+
+Đêm 2 - Sói Đoạt Hồn:
+Hút 0.5 phiếu của 1 người, hoặc nguyền 1 người nếu Sói Trùm vừa chết, tùy chức năng đã chọn.
+
+Đêm 2 - Sói Bí Ẩn:
+Dùng chức năng đã nhận ở Đêm 1, nếu chức năng đó dùng được mỗi đêm.
+
+Đêm 2 - Bầy Sói:
+Chọn và cắn 1 người. Nếu Sói Con vừa chết thì được cắn 2 lần.
+
+Đêm 2 - Sói Ký Sinh:
+Chọn 1 vật chủ.
+
+Đêm 2 - Sói Độc:
+Người đang bị đầu độc mất thêm 0.5 phiếu. Người đó chết thì được chọn người khác.
+
+Đêm 2 - Mật Vụ Sói:
+Xem bài 1 người. Đã xem trúng phe Sói thì dậy cùng Bầy Sói, không xem nữa.
+
+Đêm 2 - Sói Hoang:
+Được thấy vết cắn của Sói. Có thể cắn 1 người.
+
+Đêm 2 - Bình Ma Thuật (Phù Thủy):
+Chọn cứu hoặc giết. Hết bình cứu thì không được thấy vết cắn.
+
+Đêm 2 - Song Sinh:
+Nếu 1 trong 2 đã chết: người còn lại hóa Quỷ và chém 1 người.
+
+Đêm 2 - Nữ Cung Thủ:
+Bắn tên nếu còn.
+
+Đêm 2 - Sứ Giả Tử Thần:
+Chọn 1 người và đoán chức năng của người đó.
+
+Đêm 2 - Quạ Báo Tử:
+Gọi hồn 1 người hoặc nói láo.
+
+Đêm 2 - Thợ Săn Báo Thù:
+Nếu cha hoặc mẹ đã chết: có súng, ghim 1 người. Thợ Săn chết thì người đó chết cùng.
+
+Đêm 2 - Tiên Tri Sinh Mệnh:
+Soi 2 người nếu có lượt: 1 người chết ngày hoặc 2 người chết đêm được thêm 1 lượt.
+
+Đêm 2 - Tín Đồ:
+Quyết định có triệu hồi Quỷ Vương hay không.
+
+Đêm 2 - Quỷ Vương:
+Nếu đã được triệu hồi: giết 1 người.
+
+Đêm 2 - Cupid [end đêm]:
+Nếu Đêm 1 chưa bị bắt: thông báo có bị bắt hay chưa.
+
+Ngày 2:
+Như Ngày 1. Trưa, Biện hộ và Hành quyết diễn ra mỗi ngày, trừ khi Quản trò bấm Next để bỏ qua.
+
+Đêm 3 - Ma Gương (Say Rượu):
+Bốc 1 lá của người chết và chơi tiếp vai đó. Gọi trước các vai khác.
+
+Đêm 3 - Bảo Vệ:
+Quỷ chú: nếu 2 đêm trước không bị cắn thì người được chọn chết, trừ Sói.
+Thánh chú: chọn vùng 3 người mới.
+
+Đêm 3 - Pháp Sư Đen:
+Dậy thay Pháp Sư Trắng vì là đêm lẻ.
+
+Đêm 3 - Các vai còn lại:
+Gọi theo thứ tự của Đêm 2.
+
+Ngày 3:
+Như Ngày 1.
+
+Đêm 4 - Sói Luân Hồi:
+Sói Luân Hồi chết, người được chọn ở Đêm 1 thành Sói Luân Hồi mới.
+
+Đêm 4 - Nhân Bản Hắc Ám:
+Giết người đã chọn ở Đêm 1 và chơi tiếp vai đó.
+
+Đêm 4 - Các vai còn lại:
+Gọi theo thứ tự của Đêm 2.
+
+Từ Ngày 4:
+Lặp lại Ngày và Đêm như trên cho tới khi có phe thắng.
+Còn 4 người: xét phe lẻ ít người trước, rồi tới Couple.

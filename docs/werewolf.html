@@ -1,0 +1,170 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma Sói Online — Plan implement (v3)</title><style>:root{--bg:#f7f7f5;--fg:#1f2328;--mut:#59636e;--line:#d8dee4;--acc:#7a2e2e;--code:#eff1f3}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#e6e6e6;--mut:#9aa4ad;--line:#30363d;--acc:#e07a7a;--code:#22262b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+nav{position:fixed;top:0;left:0;bottom:0;width:270px;overflow:auto;padding:20px 14px;border-right:1px solid var(--line)}
+nav b{display:block;margin-bottom:8px}nav a{display:block;color:var(--mut);text-decoration:none;padding:2px 6px;border-radius:4px;font-size:13px}
+nav a:hover{color:var(--fg);background:var(--code)}nav a.l3{padding-left:20px}
+main{margin-left:270px;max-width:1020px;padding:24px 40px 80px}
+h1{color:var(--acc);margin-top:0}h2{border-bottom:2px solid var(--line);padding-bottom:4px;margin-top:40px}h3{margin-top:28px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;text-align:left}
+th{background:var(--code)}tr:nth-child(even) td{background:color-mix(in srgb,var(--code) 45%,transparent)}
+pre{background:var(--code);padding:12px 14px;border-radius:6px;overflow:auto;font-size:13px;line-height:1.35}
+code{font-family:Consolas,"Cascadia Mono",monospace;background:var(--code);padding:1px 4px;border-radius:3px;font-size:.92em}pre code{background:none;padding:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--acc);background:var(--code);color:var(--mut)}hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+@media(max-width:900px){nav{display:none}main{margin-left:0;padding:16px}}
+@media print{nav{display:none}main{margin:0;max-width:none}}</style></head><body><nav><b>Mục lục</b><a class="l2" href="#s2">0. Những điều luật nhóm thay đổi so với plan v1</a><a class="l2" href="#s3">1. Cách dựng game: host local (đã chốt)</a><a class="l3" href="#s4">1.1 Đưa game ra Internet — 3 bước bắt buộc phải giải quyết</a><a class="l3" href="#s5">1.2 Phương án dự phòng: tunnel (vẫn là host local)</a><a class="l3" href="#s6">1.3 An toàn khi mở máy nhà ra Internet</a><a class="l3" href="#s7">1.4 Mic khi host local</a><a class="l2" href="#s8">2. Kiến trúc</a><a class="l2" href="#s9">3. Đăng nhập / session</a><a class="l2" href="#s10">4. Trang Room</a><a class="l2" href="#s11">5. Roles &amp; Rules</a><a class="l3" href="#s12">5.1 Tải dữ liệu</a><a class="l3" href="#s13">5.2 Schema một role</a><a class="l3" href="#s14">5.3 Danh mục role theo tầng</a><a class="l3" href="#s15">5.4 Setup bộ bài</a><a class="l2" href="#s16">6. Phase ngày/đêm</a><a class="l3" href="#s17">6.1 State machine</a><a class="l3" href="#s18">6.2 Từng phase</a><a class="l3" href="#s19">6.3 Thứ tự gọi ban đêm</a><a class="l2" href="#s20">7. Chat log &amp; mic</a><a class="l2" href="#s21">8. Kết thúc ván &amp; settle</a><a class="l3" href="#s22">8.1 Điều kiện thắng (từ Rules / Q&amp;A)</a><a class="l3" href="#s23">8.2 Settle (theo sheet SettleTemplate / GameSettle)</a><a class="l2" href="#s24">9. Lộ trình triển khai</a><a class="l2" href="#s25">10. Câu hỏi cần bạn chốt</a></nav><main><h1 id="s1">Ma Sói Online — Plan implement (v3)</h1>
+<blockquote><strong>v3</strong> — chốt host local (mục 1, 2, M0, câu hỏi 7–8). <strong>v2</strong> — cập nhật theo luật thật của nhóm trong <code>D:/werewolf.xlsx</code>, đọc từ các sheet <strong>Rules</strong>, <strong>RoleIntro</strong>, <strong>Guide</strong>, <strong>GamePlays</strong>, <strong>Q&amp;A</strong>, <strong>SettleTemplate / GameSettle</strong>. Các sheet Tiến Lên, Poker, BlackJack, Orders, QRCodes không liên quan, không dùng.</blockquote>
+<hr>
+<h2 id="s2">0. Những điều luật nhóm thay đổi so với plan v1</h2>
+<p>Đọc luật xong, có 5 điểm làm thay đổi thiết kế:</p>
+<ol><li><strong>Quản trò phân xử rất nhiều.</strong> Luật ghi rõ "QT quyết định hướng giải quyết những trường hợp phạm qui, bug", "những gì QT không cấm thì được làm", "QT định nghĩa action song song", "QT có thể End Game nhanh". Có hơn 40 role, nhiều role tương tác chéo (chết thay, xích hồn, đổi bài, đổi phe). → App <strong>không</strong> tự động hoá toàn bộ luật. App là <strong>bàn điều khiển cho Quản Trò</strong>: gọi role dậy, thu lựa chọn bí mật, đề xuất kết quả cho các role phổ biến, còn QT luôn xác nhận / sửa trước khi công bố.</li><li><strong>Vị trí ghế là dữ liệu của luật.</strong> Pháp Sư Sói đổi phe 2 người ngồi cạnh, Bom nổ 2 người kế bên, Bảo Vệ 3 bảo vệ cụm 3 người liền kề, Thám Tử soi vùng 3 người. Bàn tròn trong ý tưởng của bạn không chỉ để đẹp — thứ tự ghế phải được server giữ và engine dùng.</li><li><strong>Phiếu có trọng số.</strong> Dân Làng và Sói Trùm có 1.5 phiếu; khi Sói Trùm chết thì Dân về 1 phiếu, khi Dân chết hết thì Sói Trùm về 1 phiếu. Treo cổ cần <strong>phiếu giết / tổng phiếu &gt; 0.5</strong>.</li><li><strong>Ngày có 3 buổi: Sáng / Trưa / Chiều.</strong> Sáng công bố chết đêm và thảo luận; Trưa vote lên giàn, biện hộ, vote sống/chết; Chiều công bố người "chết chiều" (vết Vamp cắn, Cứng Cỏi…).</li><li><strong>Settle là tính tiền quỹ.</strong> Mỗi ván, mỗi người được ghi Thắng / Thua / Hoà / Vắng, mỗi kết quả có mức tiền (Thắng 2000, Hoà 3000, Thua 4000, Vắng 3000, cộng tiền phạt nếu có) và chuỗi role trong ván (vd. <code>Dân - S [N] - W</code>). App phải xuất được kết quả theo đúng định dạng sheet đang dùng.</li></ol>
+<hr>
+<h2 id="s3">1. Cách dựng game: host local (đã chốt)</h2>
+<p>Bạn chọn <strong>phương án 1: chạy game trên máy của bạn, mọi người vào qua Internet</strong>. Hệ quả cho thiết kế:</p>
+<ul><li><strong>Một tiến trình Node phục vụ cả hai</strong>: file React đã build và Socket.IO, cùng một địa chỉ → không cần CORS, không phụ thuộc github.io hay dịch vụ host nào.</li><li><strong>Server vẫn là nguồn sự thật duy nhất</strong>: giữ role, thứ tự ghế, hành động đêm, phiếu. Ma sói là game thông tin ẩn — logic ở client thì ai mở DevTools cũng thấy role người khác.</li><li><strong>Không bị "ngủ"</strong> như host free; dữ liệu (lịch sử ván, settle) nằm trong file SQLite trên máy bạn.</li><li><strong>Máy phải bật trong buổi chơi</strong>: tắt chế độ Sleep khi cắm điện, chạy server bằng <code>pm2</code> (tự khởi động lại khi crash).</li></ul>
+<h3 id="s4">1.1 Đưa game ra Internet — 3 bước bắt buộc phải giải quyết</h3>
+<p><strong>(a) Nhà bạn có public IP thật không (CGNAT)?</strong> Vào trang quản trị router, so IP WAN với IP hiện trên <code>whatismyip.com</code>. Khác nhau (hoặc WAN dạng <code>100.64.x.x</code>–<code>100.127.x.x</code>) → nhà mạng đang dùng CGNAT, <strong>mở port không có tác dụng</strong>; phải gọi nhà mạng xin public IP, hoặc dùng tunnel (1.2).</p>
+<p><strong>(b) IP nhà thay đổi.</strong> Dùng tên miền động miễn phí (DuckDNS, vd. <code>masoi-xxx.duckdns.org</code>) với một tác vụ cập nhật IP mỗi 5 phút. Mọi người vào bằng tên miền, không cần biết IP.</p>
+<p><strong>(c) Phải có HTTPS.</strong> Trình duyệt <strong>chỉ cho dùng micro trên trang HTTPS</strong> (trừ <code>localhost</code>). Vào <code>http://&lt;public IP&gt;:3000</code> thì game chạy nhưng mic không bao giờ bật được. Giải pháp: chạy <strong>Caddy</strong> trước Node — Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho tên miền DuckDNS.</p>
+<p>Sơ đồ khi mở port:</p>
+<pre><code> Người chơi ──HTTPS 443──► Router (forward 80, 443) ──► Máy bạn
+                                                       ├─ Caddy :80/:443 (TLS)
+                                                       └─ Node game :3000 (chỉ nghe 127.0.0.1)</code></pre>
+<p>Việc cần làm trên router và máy:</p>
+<ul><li>Đặt IP tĩnh nội bộ cho máy (DHCP reservation).</li><li>Forward <strong>TCP 80</strong> (Let's Encrypt cần) và <strong>TCP 443</strong> về máy.</li><li>Windows Firewall: chỉ mở 80/443 inbound; Node chỉ lắng nghe <code>127.0.0.1</code> nên không ai vào thẳng được port 3000.</li></ul>
+<h3 id="s5">1.2 Phương án dự phòng: tunnel (vẫn là host local)</h3>
+<p>Nếu bị CGNAT, không vào được router, hoặc không muốn mở port nhà: <strong>Cloudflare Tunnel</strong> (miễn phí) hoặc <strong>Tailscale Funnel</strong>. Game vẫn chạy trên máy bạn, nhưng máy chủ động kết nối ra ngoài → không mở port, không lộ IP nhà, có HTTPS sẵn, không cần Caddy/DuckDNS. Cloudflare cần một tên miền riêng (~10 USD/năm) cho URL cố định; Tailscale Funnel cho URL dạng <code>&lt;máy&gt;.&lt;tailnet&gt;.ts.net</code> miễn phí. WebSocket chạy được qua cả hai.</p>
+<p><strong>Khuyến nghị:</strong> thử (a) trước. Có public IP thật → làm 1.1. Bị CGNAT → dùng 1.2, đừng mất công với router.</p>
+<h3 id="s6">1.3 An toàn khi mở máy nhà ra Internet</h3>
+<ul><li>Chỉ Caddy nhìn thấy Internet; không có trang quản trị, không có API nào ngoài game.</li><li>Giới hạn số lần đăng nhập sai theo IP (vd. 10 lần / phút).</li><li>Mật khẩu lưu bcrypt; không lưu gì nhạy cảm (không email, không số điện thoại).</li><li>Giới hạn kích thước tin nhắn chat, lọc HTML (chống XSS).</li><li>Có thể đặt một <strong>mã phòng chung</strong> của nhóm để người lạ có link cũng không vào được.</li><li>Tắt port forwarding / tunnel khi không chơi nếu muốn chắc chắn.</li></ul>
+<h3 id="s7">1.4 Mic khi host local</h3>
+<ul><li><strong>Giai đoạn 1 — Discord voice.</strong> Không đụng tới mạng nhà.</li><li><strong>Giai đoạn 2 — LiveKit Cloud (free tier).</strong> Server game trên máy bạn chỉ cấp token theo phase/role; âm thanh đi qua LiveKit Cloud, không qua mạng nhà → không phải mở thêm port, upload nhà không bị tải.</li><li>Tự host LiveKit trên máy là có thể, nhưng phải mở thêm TCP 7881 và một dải UDP (vd. 50000–60000) và mọi luồng âm thanh đi qua upload nhà bạn → không khuyến nghị.</li></ul>
+<p>Băng thông game (không tính voice) rất nhỏ: vài KB mỗi lần đổi phase.</p>
+<hr>
+<h2 id="s8">2. Kiến trúc</h2>
+<pre><code> Trình duyệt người chơi
+        │  HTTPS + WebSocket (cùng một tên miền)
+        ▼
+ Caddy (TLS)  ── hoặc Cloudflare Tunnel / Tailscale Funnel
+        │
+        ▼
+ Node game server trên máy bạn (127.0.0.1:3000)
+   ├─ Static        : file React đã build
+   ├─ Room manager  : phòng, session, ghế, quản trò
+   ├─ Game engine   : state machine phase, log sự kiện
+   ├─ Role plugins  : mỗi role 1 module (tự động hoặc thủ công)
+   ├─ Vote engine   : phiếu trọng số, lên giàn, treo
+   ├─ Settle        : thắng/thua/hoà, tiền, xuất CSV
+   └─ SQLite        : snapshot ván mỗi lần đổi phase, lịch sử, settle
+        │
+        └─ (giai đoạn 2) LiveKit Cloud: cấp token mic theo phase/role</code></pre>
+<p>Khi phát triển: <code>npm run dev</code> chạy Vite + server trên máy, mở <code>http://localhost:5173</code> nhiều tab để giả lập nhiều người.</p>
+<p>Monorepo:</p>
+<pre><code>werewolf/
+  shared/  types, phase enum, data/roles.json, data/rules.md, data/settle.json
+  server/  Socket.IO, engine, role plugins, tests
+  web/     React app
+  tools/   xlsx -&gt; roles.json / rules.md</code></pre>
+<hr>
+<h2 id="s9">3. Đăng nhập / session</h2>
+<p>Form: <strong>Tên</strong>, <strong>Mật khẩu</strong>, <strong>Số phòng</strong>.</p>
+<ol><li>Phòng chưa có → tạo phòng; người này là <strong>Host</strong> (quản trò đầu tiên).</li><li>Trùng tên trong phòng:<ul><li>sai mật khẩu → "Tên đã được dùng, chọn tên khác";</li><li>đúng mật khẩu → tiếp tục session (đúng ghế, role, sống/chết).</li></ul></li><li>Không trùng → lưu <code>{tên, bcrypt(mật khẩu)}</code>, cấp <code>sessionToken</code> ở <code>localStorage</code> để F5 không phải đăng nhập lại.</li></ol>
+<p>Dọn session: ở sảnh chờ mất kết nối &gt; 30 phút → xoá; đang trong ván → giữ tới hết ván; phòng trống &gt; 2 giờ → xoá phòng.</p>
+<p>Gợi ý: cho chọn tên từ danh sách thành viên quen (lưu trong <code>settle.json</code>) để kết quả ván khớp tên trên sheet settle.</p>
+<hr>
+<h2 id="s10">4. Trang Room</h2>
+<pre><code>┌──────────────────────────────────────────────────────────────┐
+│ [Room list] [Rules] [Roles] [Lịch sử]              (👤) Bảo  │
+├──────────────────────────────────────────────────────────────┤
+│ NGƯỜI CHỜ    │            BÀN CHƠI            │ QUẢN TRÒ       │
+│ • An         │        ①   ②   ③              │ (👤) Bảo  🟢    │
+│ • Bình  🚫   │     ⑨      ☀ / 🌙      ④       │ Người chờ: 5   │
+│ • Chi        │     ⑧   "Đêm 2 – Bảo Vệ"  ⑤    │ Số người: [12] │
+│              │        ⑦   ⑥                   │ [Make game]    │
+│              │                                │ [Chuyển QT]    │
+└──────────────────────────────────────────────────────────────┘</code></pre>
+<ul><li>Ghế đánh số theo chiều kim đồng hồ, vẽ bằng SVG: <code>x = cx + R·cos(2πi/n)</code>, <code>y = cy + R·sin(2πi/n)</code>. Số ghế được engine dùng để tính hàng xóm (<code>(i±1) mod n</code>).</li><li>Người chờ bấm ghế trống để ngồi, bấm ghế của mình để đứng dậy.</li><li>QT: chọn người chờ làm QT mới; <strong>block</strong> người chờ; <strong>kick</strong> khỏi ghế; nhập số người; Make game khi đủ ghế.</li><li>Giữa bàn: ☀/🌙 và tên phase. Ghế người chết xám lại (vẫn giữ chỗ — luật: đêm chết rồi vẫn là hàng xóm của 2 người bên cạnh cho tới khi QT công bố).</li></ul>
+<p>Luật quản trò:</p>
+<ul><li>QT mới mất kết nối <strong>trước khi bắt đầu</strong> → quyền về Host; Host cũng offline → người chờ online lâu nhất.</li><li>QT mất kết nối <strong>trong ván</strong> → tạm dừng, đếm ngược 30/60 phút (cấu hình); hết giờ → huỷ ván, ghi kết quả Hoà hoặc không ghi (QT chọn trước). Timer nằm trên server.</li></ul>
+<p><strong>Màn hình QT trong ván</strong> (khác màn hình người chơi): thấy role mọi ghế, trạng thái (couple, bị xích, bị nguyền, thú, bình còn/hết…), log đêm, nút <em>Tiếp</em>, <em>Sửa kết quả</em>, <em>Huỷ phiếu người nói leo</em>, <em>End Game</em>.</p>
+<hr>
+<h2 id="s11">5. Roles &amp; Rules</h2>
+<h3 id="s12">5.1 Tải dữ liệu</h3>
+<ol><li><code>tools/xlsx-to-data</code> đọc <code>werewolf.xlsx</code> (sheet Rules, RoleIntro, Guide, GamePlays, Q&amp;A) → <code>shared/data/rules.md</code> (luật chung) và bản nháp <code>roles.json</code> (tên, mô tả, mẹo chơi).</li><li>Phần máy đọc được (phe, đêm gọi, loại hành động, ràng buộc) phải điền tay một lần, vì trong sheet là văn xuôi. Điền dần theo tầng ở 5.3.</li><li>Menu <strong>Rules</strong> / <strong>Roles</strong> render từ các file này → luật hiển thị và luật engine chạy luôn khớp.</li><li>Sửa luật = sửa file + commit; có lịch sử thay đổi.</li></ol>
+<h3 id="s13">5.2 Schema một role</h3>
+<pre><code>{
+  "id": "seer",
+  "name": "Tiên Tri",
+  "team": "village",          // village | wolf | half | solo | vamp | couple
+  "isWolf": false,            // "Sói X" là Sói; "X Sói" chỉ theo phe Sói
+  "votes": 1,                 // Dân Làng, Sói Trùm = 1.5
+  "night": {
+    "order": 60,              // null = không dậy
+    "nights": "every",        // every | first | 3 | 4 | "alternate" | "deaths&gt;=5"
+    "wakesWith": null         // "wolves" = dậy cùng bầy Sói
+  },
+  "action": {
+    "kind": "pickPlayers",    // pickPlayers | pickCluster3 | pickSymbol | yesNo | none
+    "count": 2,
+    "canSelf": false,
+    "notSameAsLast": true,
+    "answer": "likeShake"     // QT trả lời: 👍 cùng phe / 👋 khác phe
+  },
+  "variants": ["wolfOrNot", "wolfTeamOrNot", "sameTeam2"],
+  "tier": "A",                // A = engine tự tính | B = QT phân xử
+  "description": "…",
+  "tips": "…"                 // từ sheet Guide
+}</code></pre>
+<h3 id="s14">5.3 Danh mục role theo tầng</h3>
+<p><strong>Tầng A — engine tự tính kết quả, QT chỉ xác nhận</strong> (bộ chơi thường ngày, làm trước):</p>
+<table><thead><tr><th>Role</th><th>Phe</th><th>Đêm</th><th>Tóm tắt luật nhóm</th></tr></thead><tbody><tr><td>Dân Làng</td><td>Dân</td><td>—</td><td>1.5 phiếu; về 1 phiếu khi Sói Trùm chết</td></tr><tr><td>Sói</td><td>Sói</td><td>mỗi đêm</td><td>Bầy chọn theo số đông; hoà → không cắn; Sói thấp nhất đi cắn; được cắn Sói, được không cắn</td></tr><tr><td>Sói Con</td><td>Sói</td><td>cùng bầy</td><td>Chết → đêm sau bầy cắn 2, được dồn 2 vết lên 1 người (chắc chết), chỉ 1 lần</td></tr><tr><td>Sói Trùm</td><td>Sói</td><td>cùng bầy</td><td>1.5 phiếu; Tiên Tri soi luôn ra "cùng phe"; về 1 phiếu khi Dân chết hết</td></tr><tr><td>Sói Hoàng Tử</td><td>Sói</td><td>cùng bầy</td><td>Bị treo khi Sói Trùm còn sống → lật bài, sống tiếp</td></tr><tr><td>Tiên Tri</td><td>Dân</td><td>mỗi đêm</td><td>3 kiểu, QT chọn khi set game: soi 1 người là Sói? / là phe Sói? / 2 người cùng phe? Không dùng lại người của lượt kề trước</td></tr><tr><td>Bảo Vệ</td><td>Dân</td><td>mỗi đêm</td><td>Bảo vệ khỏi Sói cắn; không chọn 1 người 2 lượt liền; bảo vệ trúng → PT không thấy vết cắn</td></tr><tr><td>Phù Thủy</td><td>Dân</td><td>mỗi đêm</td><td>Bình cứu + bình giết; thấy vết cắn chỉ khi còn bình cứu</td></tr><tr><td>Thợ Săn</td><td>Dân</td><td>mỗi đêm</td><td>Ghim từ đêm trước; chết → kéo người bị ghim; ban ngày không đổi ghim</td></tr><tr><td>Cupid / Couple</td><td>Bán</td><td>đêm 1</td><td>Ghép đôi; khác phe → phe Couple lẻ, thắng vòng 4 người; 1 người chết → người kia chết theo</td></tr><tr><td>Chán Đời</td><td>Lẻ</td><td>—</td><td>Bị treo → thắng một mình; bị ghép couple → mất chức năng</td></tr><tr><td>Kẻ Bị Nguyền (1/2)</td><td>Bán</td><td>—</td><td>Bị Sói cắn không chết, đêm sau dậy cùng Sói; PT cứu thì không thành Sói</td></tr><tr><td>Say Rượu / Ma Gương</td><td>Bán</td><td>đêm 3</td><td>Bốc bài người chết, sống tiếp với chức năng đã reset; chết trước đêm 3 → thua</td></tr><tr><td>Kỵ Sĩ</td><td>Dân</td><td>—</td><td>Ban ngày lật bài đâm trước khi chốt vote; trúng Sói → Sói chết; sai → Kỵ Sĩ chết; đâm xong hết ngày</td></tr><tr><td>Kẻ Hủy Diệt (Bom)</td><td>Dân</td><td>—</td><td>Chết → 2 người kế bên chết theo (người đã chết trong cùng giai đoạn thì lan tiếp)</td></tr><tr><td>Tráng Sĩ / Cứng Cỏi</td><td>Dân</td><td>—</td><td>Bị cắn → chết dời 1 ngày</td></tr></tbody></table>
+<p><strong>Tầng B — app gọi dậy, thu lựa chọn, hiển thị cho QT; QT phân xử kết quả</strong> (chơi được ngay từ bản đầu, tự động hoá dần sau):</p>
+<p>Pháp Sư Sói (đổi phe hàng xóm khi soi / xích hồn / đổi bài), Mật Vụ Sói, Sói Gương, Sói Ký Sinh, Sói Luân Hồi (đêm 4), Sói Thợ Săn, Sói Băng, Sói Độc, Sói Nguyền, Sói Trùm Nguyền, Bảo Vệ 2 / Bảo Vệ 3, Kiếm Sỹ &amp; Thuật Sỹ (Bình ma thuật / Thương phán xét / Khiên phản vệ), Thánh Nữ, Tuần Tra, Thuần Thú / Luyện Thú, Nữ Cung Thủ, Song Sinh (hoá Quỷ), Thợ Săn Báo Thù (chọn cha mẹ đêm 1), Nhân Bản Hắc Ám (đêm 1 → đêm 4), Kẻ Đào Mộ (≥ 5 người chết), Cupid Chán Đời, Người Lái Đò, Kẻ Phản Bội, Quạ Báo Tử, Tập Sự, Nhím, Phù Thủy Xám, Tiên Tri Sinh Mệnh, Thám Tử (PI), Thần Chết, Vampire, Pháp Sư Vamp, Mục Sư, Bà Già, Nguyệt Nữ, Người Hòa Bình, Yêu Tinh.</p>
+<p>Một role tầng B chỉ cần khai báo <code>action</code> (chọn mấy người, ràng buộc gì, QT trả lời bằng gì). Engine lo phần gọi dậy, giấu thông tin, ghi log; QT thấy "Phù Thủy Xám chọn: Ghế 4 – cứu" và tự cập nhật trạng thái.</p>
+<p><strong>Tầng C — chế độ chơi khác</strong> (sau cùng): <em>One Night</em> (3 lá giữa bàn, 1 đêm rồi treo), Vamp như phe thứ ba đầy đủ, Artifact (cổ vật), các biến thể "Sói 2 lá".</p>
+<h3 id="s15">5.4 Setup bộ bài</h3>
+<ul><li>QT chọn số lượng từng role, tổng = số người chơi; có thể lưu preset.</li><li>App kiểm tra tỷ lệ theo luật nhóm và cảnh báo (không chặn): phe ác ≈ N/3, phe Bán + Dân Làng ≈ N/3, chức năng phe Dân ≈ N/3 (hoặc Dân = Sói = Chức năng = Bán ≈ N/4).</li><li>QT bật các tuỳ chọn: kiểu soi của Tiên Tri, Bảo Vệ 1/2/3, Say Rượu bốc đêm 3 hay khi đủ 3 người chết, Couple có dậy mỗi đêm không, thứ tự đàn Sói (Sói thấp nhất đi cắn), hoà phiếu lên giàn thì vote lại hay bỏ qua, thời lượng thảo luận/biện hộ, giới hạn giờ cả ván.</li><li>Server chia bài ngẫu nhiên (crypto random), gửi riêng cho từng người.</li></ul>
+<hr>
+<h2 id="s16">6. Phase ngày/đêm</h2>
+<h3 id="s17">6.1 State machine</h3>
+<pre><code>LOBBY → SEATING → SETUP (QT chọn bộ bài + tuỳ chọn) → DEAL (xem bài)
+  → DAY_0 (QT đọc lưu ý, không thảo luận)
+  → NIGHT n ─► MORNING n ─► NOON_NOMINATE ─► NOON_DEFENSE ─► NOON_VERDICT
+       ▲          (công bố      (vote lên giàn)  (biện hộ +       (vote sống/chết)
+       │           chết đêm,                      hỏi 3 người)          │
+       │           thảo luận)                                           ▼
+       └──────────── EVENING n (công bố chết chiều) ◄───────────── EXECUTE
+                         │
+   CHECK_WIN chạy sau MỌI cái chết (đêm, trưa, chiều)  ─►  END → SETTLE</code></pre>
+<h3 id="s18">6.2 Từng phase</h3>
+<table><thead><tr><th>Phase</th><th>Chuyện gì xảy ra</th><th>Mic / chat</th></tr></thead><tbody><tr><td>DEAL</td><td>Mỗi người xem role của mình, bấm "Đã xem"</td><td>Mở</td></tr><tr><td>DAY_0</td><td>QT thông báo luật, role đặc biệt có trong ván, thứ tự ưu tiên thắng ở vòng 4 người</td><td>Chỉ QT nói</td></tr><tr><td>NIGHT n</td><td>Gọi lần lượt từng role theo thứ tự (6.3). Người không được gọi thấy màn hình tối</td><td>Tắt hết; Sói / Couple có kênh riêng khi được gọi</td></tr><tr><td>MORNING n</td><td>QT công bố ai chết đêm qua (kể cả người bị kéo theo); rồi cho phép thảo luận</td><td>QT nói trước, sau đó người sống</td></tr><tr><td>NOON_NOMINATE</td><td>Mỗi người sống chọn 1 người; nhiều phiếu nhất (có trọng số) lên giàn; hoà → không ai lên (hoặc vote lại, tuỳ setup)</td><td>Người sống</td></tr><tr><td>NOON_DEFENSE</td><td>Người trên giàn biện hộ, sau đó hỏi–đáp với 3 người</td><td>Chỉ người trên giàn + 3 người được chọn; ai nói leo → QT huỷ phiếu người đó</td></tr><tr><td>NOON_VERDICT</td><td>Vote Sống/Chết (👍/👎), người trên giàn cũng vote; <strong>phiếu giết / tổng phiếu &gt; 0.5</strong> → chết</td><td>Người sống</td></tr><tr><td>EXECUTE</td><td>Treo; kích hoạt "khi chết" (Thợ Săn kéo, Bom nổ, couple chết theo, Sói Hoàng Tử lật bài…); Thánh Nữ có thể đổi kết quả</td><td>QT</td></tr><tr><td>EVENING n</td><td>QT công bố người chết chiều (vết Vamp, Cứng Cỏi…), kết thúc ngày</td><td>QT</td></tr><tr><td>END</td><td>Lộ toàn bộ role và timeline</td><td>Mở</td></tr></tbody></table>
+<p>Kỵ Sĩ có thể lật bài trong buổi Trưa, <strong>trước khi</strong> QT chốt kết quả vote: đâm xong là hết ngày, bỏ qua giàn.</p>
+<p>Người chết trong <strong>đêm</strong>: vẫn ở trên bàn, vẫn là hàng xóm, vẫn bị tác động cho tới sáng. Người chết <strong>ban ngày</strong>: QT công bố và loại ngay.</p>
+<h3 id="s19">6.3 Thứ tự gọi ban đêm</h3>
+<p>Theo sheet Rules (QT có thể đổi hoặc chọn ngẫu nhiên khi set game):</p>
+<table><thead><tr><th>#</th><th>Bước</th><th>Ghi chú</th></tr></thead><tbody><tr><td>10</td><td>Mục Sư → Bà Già → Sói Băng → Nguyệt Nữ</td><td>Nhóm khoá / chặn chức năng, gọi trước</td></tr><tr><td>20</td><td>Đêm 1: Cupid, Thợ Săn Báo Thù (cha mẹ), Nhân Bản (chọn người), Bảo Vệ (chọn kỹ năng)</td><td>Chỉ đêm 1</td></tr><tr><td>25</td><td>Couple dậy trao đổi</td><td>Tuỳ setup</td></tr><tr><td>30</td><td>Bảo Vệ</td><td></td></tr><tr><td>40</td><td>Bầy Sói (+ chức năng riêng từng Sói)</td><td>Chọn theo số đông, hoà → không cắn</td></tr><tr><td>50</td><td>Phù Thủy</td><td>Thấy vết cắn nếu còn bình cứu</td></tr><tr><td>60</td><td>Thợ Săn</td><td>Ghim</td></tr><tr><td>70</td><td>Tiên Tri</td><td>Kết quả 👍 / 👋</td></tr><tr><td>80</td><td>Các role tầng B khác</td><td>Theo thứ tự QT khai báo</td></tr><tr><td>—</td><td>Đêm 3: Say Rượu / Ma Gương bốc bài · Đêm 4: Sói Luân Hồi chuyển sinh, Nhân Bản nhận bài</td><td>Theo <code>night.nights</code></td></tr></tbody></table>
+<p>QT khai báo các bước <strong>song song</strong> (vd. 2 role dậy cùng lúc) — luật có nhắc "QT định nghĩa action song song".</p>
+<p>Cách chạy một bước:</p>
+<ol><li>Server lập danh sách bước của đêm (role còn sống + điều kiện đêm).</li><li>Bước hiện tại: chỉ người có role đó thấy màn hình chọn; QT thấy "Đang gọi: Bảo Vệ" và lựa chọn khi họ bấm.</li><li>Role cần câu trả lời (Tiên Tri, Thuần Thú…): tầng A server tự trả, tầng B QT bấm 👍 / 👋 / gõ chữ.</li><li>QT bấm <em>Tiếp</em> (hoặc tự sang sau X giây). Role đã chết / bị khoá vẫn có thể "giả gọi" vài giây để không lộ ai đã chết (tuỳ chọn).</li><li>Hết danh sách → <strong>Kết quả đêm</strong>: engine áp dụng theo thứ tự khoá chức năng → bảo vệ → cắn → cứu → giết bằng bình / súng → chết thay / chết theo (couple, ký sinh, xích hồn) → "khi chết"; tạo danh sách đề xuất người chết, mỗi dòng ghi lý do và phân loại <em>Bị giết</em> / <em>Tự chết</em> (luật phân biệt hai loại này).</li><li>QT xem, thêm/bớt, rồi <strong>Công bố</strong> → MORNING.</li></ol>
+<p>Mọi hành động lưu thành log sự kiện <code>{night, step, actor, action, targets, answer}</code>. Bước 5 là hàm thuần đọc log → dễ viết unit test, và màn END phát lại được toàn bộ.</p>
+<hr>
+<h2 id="s20">7. Chat log &amp; mic</h2>
+<p>Luật nhóm: ban ngày mọi trao đổi phải công khai, không nhắn riêng; thắc mắc / báo bug thì nói riêng với QT; người chết không được nói. → <strong>Không có chat riêng giữa người chơi.</strong></p>
+<table><thead><tr><th>Kênh</th><th>Ai đọc</th><th>Ai viết</th><th>Khi nào</th></tr></thead><tbody><tr><td>Công khai</td><td>Tất cả</td><td>Người sống (trừ lúc biện hộ)</td><td>Ban ngày</td></tr><tr><td>Bầy Sói</td><td>Sói + QT</td><td>Sói còn sống</td><td>Bước Sói ban đêm</td></tr><tr><td>Couple</td><td>2 người + QT</td><td>2 người</td><td>Bước Couple ban đêm</td></tr><tr><td>Người chết</td><td>Người chết + QT</td><td>Người chết</td><td>Luôn</td></tr><tr><td>Hỏi QT</td><td>Người hỏi + QT</td><td>Người hỏi, QT</td><td>Luôn</td></tr><tr><td>System log</td><td>Tất cả</td><td>Server</td><td>"Đêm 2 bắt đầu", "Ghế 5 bị treo"…</td></tr></tbody></table>
+<p>Mic:</p>
+<ul><li><strong>Giai đoạn 1 — Discord voice.</strong> Web hiện nhắc to theo phase ("ĐÊM — tắt mic"; "Biện hộ — chỉ An được nói"). Dựa vào tự giác.</li><li><strong>Giai đoạn 2 — LiveKit (free tier).</strong> Server cấp/thu quyền mic: đêm tắt hết, mở phòng Sói / Couple khi tới bước của họ; biện hộ chỉ người trên giàn + 3 người được hỏi; người chết chỉ nghe; QT luôn nói được. Ghế hiện vòng sáng khi người đó đang nói; có Push-to-talk.</li></ul>
+<hr>
+<h2 id="s21">8. Kết thúc ván &amp; settle</h2>
+<h3 id="s22">8.1 Điều kiện thắng (từ Rules / Q&amp;A)</h3>
+<ul><li>Kiểm tra sau <strong>mọi</strong> cái chết.</li><li>Một phe thắng khi <strong>còn ít nhất 1 người chính</strong> của phe đó sống và thoả điều kiện; người "theo phe" không tính. Một người thắng khi phe của họ thắng, <strong>kể cả đã chết</strong>.</li><li>Phe của một người = phe ngay trước khi chết, hoặc lúc end game nếu còn sống.</li><li><strong>Dân</strong> thắng ngay khi không còn Sói / Vamp (bản cập nhật Q&amp;A: kể cả còn Say Rượu chưa bốc / 1/2).</li><li><strong>Sói / Vamp</strong> thắng khi không còn phe nào khác; còn 1 người phe khác thì vẫn chơi tiếp.</li><li><strong>Couple lẻ</strong> thắng ở vòng 4 người; <strong>Song Sinh / Quỷ</strong> ở vòng 6 người; <strong>Chán Đời</strong> khi bị treo. Thứ tự ưu tiên ở vòng 4 người QT công bố đêm 1 (mặc định: phe lẻ ít người &gt; Couple).</li><li>Chết hết → tất cả thua. Hết giờ ván → tất cả thua.</li><li>QT được <strong>End Game sớm</strong> khi chắc chắn một phe thắng.</li><li>Ma Gương / Phe Bán chưa lên chức năng mà chết → thua.</li></ul>
+<p>Engine đề xuất "Phe X thắng" kèm lý do; QT xác nhận.</p>
+<h3 id="s23">8.2 Settle (theo sheet SettleTemplate / GameSettle)</h3>
+<table><thead><tr><th>Kết quả</th><th>Tiền vào quỹ</th></tr></thead><tbody><tr><td>Thắng</td><td>2 000</td></tr><tr><td>Hoà</td><td>3 000</td></tr><tr><td>Thua</td><td>4 000</td></tr><tr><td>Vắng mặt</td><td>3 000</td></tr><tr><td>Phạt (QT ghi lý do)</td><td>x</td></tr></tbody></table>
+<ul><li>Mỗi người một dòng: chuỗi role trong ván (vd. <code>Dân - S [N] - W</code>) + mã phe cuối + kết quả. QT tự "bốc 1 trong 4 phe" để settle cho mình.</li><li>Lưu lịch sử ván (JSON) → trang <strong>Lịch sử</strong>: thắng/thua/hoà từng người, tỷ lệ thắng, tổng tiền, "Best Team" của mỗi ngày.</li><li>Nút <strong>Xuất CSV</strong> theo đúng cột của sheet để dán vào Google Sheet (giai đoạn sau: ghi thẳng bằng Google Sheets API).</li><li>Nút <strong>Chơi lại</strong>: giữ chỗ ngồi, quay về SETUP.</li></ul>
+<hr>
+<h2 id="s24">9. Lộ trình triển khai</h2>
+<table><thead><tr><th>Mốc</th><th>Nội dung</th><th>Xong khi</th></tr></thead><tbody><tr><td>M0</td><td>Monorepo, Vite + React + TS, server Socket.IO phục vụ cả web; kiểm tra CGNAT; DuckDNS + Caddy + port forward (hoặc tunnel); <code>pm2</code></td><td>Bạn bè mở <code>https://&lt;tên miền&gt;</code> từ mạng 4G thấy trang "hello" realtime</td></tr><tr><td>M1</td><td>Đăng nhập tên/mật khẩu/phòng, session, reconnect, dọn session</td><td>F5 vẫn giữ session</td></tr><tr><td>M2</td><td>Trang room: header, người chờ, panel QT, bàn tròn SVG, chọn/rời ghế</td><td>Ngồi vào bàn realtime trên nhiều máy</td></tr><tr><td>M3</td><td>Quyền QT: chuyển, block, kick, fallback về Host, timeout</td><td>Đủ luật mục 4</td></tr><tr><td>M4</td><td><code>tools/xlsx-to-data</code>, <code>rules.md</code>, <code>roles.json</code> tầng A, trang Rules/Roles, SETUP + chia bài</td><td>Mỗi người chỉ thấy role mình</td></tr><tr><td>M5</td><td>Engine đêm: thứ tự gọi, bước chọn, QT trả lời, Kết quả đêm (tầng A)</td><td>Chơi trọn 1 đêm bộ cơ bản</td></tr><tr><td>M6</td><td>Ngày: Sáng/Trưa/Chiều, phiếu trọng số, lên giàn, biện hộ, &gt; 0.5, Kỵ Sĩ, "khi chết", check thắng, END</td><td>Chơi trọn 1 ván bộ cơ bản</td></tr><tr><td>M7</td><td>Settle + lịch sử + xuất CSV</td><td>Kết quả dán được vào sheet</td></tr><tr><td>M8</td><td>Chat nhiều kênh có phân quyền</td><td>Sói chat riêng ban đêm</td></tr><tr><td>M9</td><td>Tầng B: khai báo các role còn lại dạng thủ công</td><td>Chơi được bộ bài đầy đủ của nhóm</td></tr><tr><td>M10</td><td>Mic: Discord trước, LiveKit sau</td><td>Tắt mic đêm tự động</td></tr><tr><td>M11</td><td>Test với bot giả lập 8–16 người; unit test Kết quả đêm, vote, thắng; chơi thử</td><td>1 buổi chơi thật không lỗi</td></tr></tbody></table>
+<p>Ưu tiên test: các tình huống trong sheet Q&amp;A (Sói tự cắn, Cứng Cỏi bị cắn 2 đêm, Bom nổ lan, Couple khác phe, Sói Con dồn vết, Chán Đời bị cắn…) → mỗi tình huống thành 1 unit test của Kết quả đêm.</p>
+<hr>
+<h2 id="s25">10. Câu hỏi cần bạn chốt</h2>
+<ol><li>Mã phe trong sheet settle: <code>W</code> Sói, <code>H</code> Dân, <code>V</code> Vamp, <code>C</code> Couple, <code>T</code> Chán Đời, <code>D</code> Hoà, <code>3RD</code> phe 3 — còn <code>VW</code>, <code>WW</code>, <code>G</code>, <code>DM</code>, <code>DV</code>, <code>LW</code> là gì?</li><li>Một số viết tắt role trong lịch sử: <code>ST</code>, <code>SCS</code>, <code>SĐĐ</code>, <code>SHN</code>, <code>TSN</code>, <code>SH</code>, <code>CB</code> là role nào?</li><li>Bộ role chơi online lần đầu: chỉ tầng A, hay cần thêm role tầng B nào nhóm hay dùng nhất?</li><li>Tiên Tri mặc định kiểu nào (1 người là Sói / phe Sói / 2 người cùng phe)? Bảo Vệ mặc định 1, 2 hay 3?</li><li>Ban đêm online: tắt mic hoàn toàn (khuyến nghị), hay giữ kiểu "nói mớ" như chơi trực tiếp?</li><li>Có cần ghi thẳng kết quả vào Google Sheet không, hay xuất CSV là đủ?</li><li>Kết quả kiểm tra CGNAT (mục 1.1a): IP WAN trên router có trùng IP public không? Có vào được trang quản trị router để mở port không?</li><li>Dùng tên miền DuckDNS miễn phí, hay mua tên miền riêng (cần nếu đi Cloudflare Tunnel)?</li></ol></main></body></html>

@@ -1,0 +1,190 @@
+[
+  {
+    "roomNumber": 1,
+    "phase": {
+      "isNight": true,
+      "dayNumber": 1,
+      "nightStep": "Song Sinh",
+      "mayorName": "Baoabo7689",
+      "isTesting": true
+    },
+    "votes": [],
+    "seats": [
+      "Baoabo7689",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Baoabo768910",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "roleSetup": [
+      {
+        "card": "004.DanLang",
+        "count": 3
+      },
+      {
+        "card": "031.BaoVe",
+        "count": 1
+      },
+      {
+        "card": "033.ThuatSy",
+        "count": 1
+      },
+      {
+        "card": "043.TuSyNguyen",
+        "count": 1
+      },
+      {
+        "card": "044.TienTriSinhMenh",
+        "count": 1
+      },
+      {
+        "card": "074.SoiTrum",
+        "count": 1
+      },
+      {
+        "card": "075.SoiHoangTu",
+        "count": 1
+      },
+      {
+        "card": "052.SoiLuanHoi",
+        "count": 1
+      },
+      {
+        "card": "083.MaGuong",
+        "count": 1
+      },
+      {
+        "card": "084.CupidChanDoi",
+        "count": 1
+      },
+      {
+        "card": "095.TinDo",
+        "count": 2
+      }
+    ],
+    "roleDeck": [
+      {
+        "card": "074.SoiTrum",
+        "takenBy": "Baoabo76892"
+      },
+      {
+        "card": "033.ThuatSy",
+        "takenBy": "Baoabo768910"
+      },
+      {
+        "card": "095.TinDo"
+      },
+      {
+        "card": "084.CupidChanDoi"
+      },
+      {
+        "card": "052.SoiLuanHoi"
+      },
+      {
+        "card": "043.TuSyNguyen",
+        "takenBy": "Baoabo76892"
+      },
+      {
+        "card": "095.TinDo",
+        "isDiscarded": true
+      },
+      {
+        "card": "004.DanLang"
+      },
+      {
+        "card": "044.TienTriSinhMenh"
+      },
+      {
+        "card": "004.DanLang",
+        "takenBy": "Baoabo7689"
+      },
+      {
+        "card": "075.SoiHoangTu",
+        "isDiscarded": true
+      },
+      {
+        "card": "031.BaoVe",
+        "takenBy": "Baoabo76892"
+      },
+      {
+        "card": "083.MaGuong"
+      },
+      {
+        "card": "004.DanLang",
+        "isDiscarded": true
+      }
+    ],
+    "roleHistory": [
+      {
+        "playerName": "Baoabo76892",
+        "card": "074.SoiTrum",
+        "phaseLabel": "Đêm 1 – Pick role"
+      },
+      {
+        "playerName": "Baoabo768910",
+        "card": "033.ThuatSy",
+        "phaseLabel": "Đêm 1 – Pick role"
+      },
+      {
+        "playerName": "Baoabo76892",
+        "card": "043.TuSyNguyen",
+        "phaseLabel": "Đêm 1 – Pick role"
+      },
+      {
+        "playerName": "Baoabo7689",
+        "card": "004.DanLang",
+        "phaseLabel": "Đêm 1 – Pick role"
+      },
+      {
+        "playerName": "Baoabo76892",
+        "card": "004.DanLang",
+        "phaseLabel": "Đêm 1 – Pick role"
+      },
+      {
+        "playerName": "Baoabo76892",
+        "card": "095.TinDo",
+        "phaseLabel": "Đêm 1 – Siêu Trộm"
+      },
+      {
+        "playerName": "Baoabo76892",
+        "card": "075.SoiHoangTu",
+        "phaseLabel": "Đêm 1 – Siêu Trộm"
+      },
+      {
+        "playerName": "Baoabo76892",
+        "card": "031.BaoVe",
+        "phaseLabel": "Đêm 1 – Siêu Trộm"
+      }
+    ],
+    "moderatorName": "Baoabo76892",
+    "players": [
+      {
+        "playerName": "Baoabo76892",
+        "passwordSalt": "IGAGRqo0SZDkwA7+/78p6w==",
+        "passwordHash": "Rho6soRiI2EMmz+mmvHZzQdEjJ7iARCjxVRKlvEqNOU=",
+        "token": "IUjeNptEEb7_6m9OpamZMMccTIm2IpxN"
+      },
+      {
+        "playerName": "Baoabo7689",
+        "passwordSalt": "wwJwEC006tGgi9B4opRuug==",
+        "passwordHash": "wlFWui+6voySC6S1LGpcwHwkZln5XWyM5nZ19mAVvbw=",
+        "token": "PFuMg2EhZj9R5n5DrlO6N2btzcIes-sO"
+      },
+      {
+        "playerName": "Baoabo768910",
+        "passwordSalt": "GeN+szNLiWbguTyxMcpTxg==",
+        "passwordHash": "evz0yX4hi2Vwl7J7VrrAJT0Vv9Itqs5SyWfsigBEdLs=",
+        "token": "oUzSo3-BOeQ5bxUeaL1RNwadzNSIt2JW"
+      }
+    ]
+  }
+]

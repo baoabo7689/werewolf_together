@@ -1,0 +1,268 @@
+MA SOI TOGETHER - PROJECT MEMORY
+Last update: 2026-12-31
+Read this first when starting a new working session. Update it when a
+feature is finished or a to-do changes.
+This repo is public: never write keys, passwords, tokens or emails here.
+
+
+============================================================
+1. WHAT IT IS
+============================================================
+Online Werewolf (Ma Soi) game for a group of friends. One room = one
+table. A Quan tro (moderator) runs the game; players log in from phone or
+PC. It is hosted on the home PC, not on a cloud server.
+
+Run:
+  docs/play.bat    builds the web, starts the game, opens the public link
+                   (Tailscale Funnel on port 3000)
+  npm run dev      server :3000 + Vite :5173
+  npm run build    build the web only
+  npm test         unit tests
+  npm run typecheck
+The public link is shown by play.bat (or: tailscale funnel status).
+The PC must stay on and awake while people play.
+
+Tried and dropped: GitHub Pages / static only (login and chat need a
+server), cloudflared (link did not work, uninstalled).
+
+
+============================================================
+2. STRUCTURE
+============================================================
+shared/   types and game logic used by both sides
+  gamePhase.ts    phases, day steps, timers, voting result
+  nightRoles.ts   which role is called at night, its cards, its vote type
+  privateChat.ts, roleSetup.ts, seats.ts, table.ts, protocol.ts, login.ts
+server/   Node + Express + Socket.IO
+  roomRegistry.ts rooms, seats, moderator, phases, votes, dealt roles
+  chatRules.ts    who can chat and who receives a message
+  dealRoles.ts    shuffles the deck, deals the cards nobody picked
+  chatService.ts, roomStore.ts, gamePhases.ts, defaultSetup.ts, index.ts
+web/      React + Vite
+  RoomView, RoundTable, TableCenter (middle circle), NightPanel
+  (moderator at night), ChatPanel, SeatMenu, SetupGameDialog, ...
+  content/        texts of Rules, Help, System, Roles
+resources/roles/  card images
+docs/     original rules (werewolf.xlsx), plan, owner's notes (werewolf.txt)
+
+data/
+  phases.txt          list of phases. Blocks are split by a blank line,
+                      "# " = section title. The owner says when to change
+                      it. The night order is read from its headings
+                      "Đêm N - <role>", so keep that format.
+  default-setup.json  default roles in Setup game
+  rooms.json          live rooms and logins (test accounts committed once on
+                      2026-12-31; ask before committing it again)
+  chat-log.jsonl      all chat, also private chat - do not commit new lines
+  memory.txt          this file
+
+
+============================================================
+3. HOW THE GAME WORKS NOW
+============================================================
+Rooms and people
+- Login: name (max 20 characters), password, room number. Many tabs can
+  use many accounts. Room list shows rooms and lets you switch or join.
+- A room with nobody left is removed with its seats, setup, logins and chat:
+  at once when the last person clicks Thoát or switches room, after 5
+  minutes when the connection was lost (closed tab, reload, restart).
+  Time: server/src/emptyRooms.ts. The chat log file is kept.
+- Not in a room (after Thoát, or the room was removed): only the header,
+  blank below. "Vào phòng" or a room in Room list opens the login form.
+  A first visit shows the login form directly. (NoRoomView, TopBar)
+- One moderator per room; a second one is refused while the first is
+  online. The moderator takes no seat, can kick, and can hand over the
+  role from the waiting list menu (no confirm).
+- Click a seat to sit or stand; locked while a game runs. Changing the
+  number of seats sends everybody back to waiting.
+
+Setup and start
+- Setup game: choose roles and counts (max 30). Items, weapons and events
+  are not roles. Not counted as a player: Siêu Trộm (and Say Rượu, which
+  does not exist yet).
+- Start game needs enough seated players for the chosen roles, unless
+  Testing is on.
+- Đêm 1 - Pick role (first step of Đêm 1): as many face-down cards as chosen
+  roles, a dialog opens by itself. A seated player picks 1 card and sees the
+  role; the server refuses a taken card and disables it for the others.
+  With Testing on the moderator can open many cards (they count as taken).
+  On Next, players without a card get a random remaining one. More players
+  than cards: some get no role. More cards: the rest stays unused.
+- A taken card shows who picked it, to everybody. The moderator opens the
+  cards with "Mở bài"; "Lật tất cả" shows every role without taking cards.
+- The deck is shuffled on the server; a player's browser only gets the own
+  cards, the moderator's browser gets all.
+  (roomRegistry pickRole / roleDeckFor, web PickRoleDialog)
+- Đêm 1 - Siêu Trộm: a dialog with the cards nobody picked opens for the
+  holder of Siêu Trộm (and for the moderator with Testing on). They are face
+  down and keep their number. Picking one replaces the role; the old card is
+  discarded. The player can still chat in this phase and is called later as
+  the new role. A player swaps once; the testing moderator can repeat it,
+  which replaces the last own card.
+- Role History (right section): the roles a player got, in order, with the
+  phase. Players see their own, the moderator sees everybody's. Emptied when
+  the game ends. A new role change only has to push to room.roleHistory.
+- Each player sees only their own card (click the role
+  name in "Ván chơi"). The
+  moderator sees everybody's role.
+
+Testing (checkbox in the Quản trò section, only the moderator sees it)
+- Skips the player check, the "role is in the setup" check and all timers.
+- Next goes through every phase under "# Phase theo thứ tự" in phases.txt,
+  in that order, starting with Ngày 0 - Trưởng Làng. "Ngày 2:" without a
+  step becomes the five day steps. After the last phase the normal order
+  goes on. The "any time" phases have no order, so Next does not show them.
+- The moderator also acts as the called role: votes and chats in every
+  phase. Equal votes: the first one is accused, so Biện hộ is always shown.
+- Empty seats can be voted for as "Ghế N", also by players.
+- Trưởng Làng: one vote per player, the last one counts. The moderator
+  clicks a seat to see its number of votes (Bị vote: N phiếu). Next sends the
+  result to the room chat: the winner, and who voted for whom. A tie or no
+  votes gives no Trưởng Làng.
+- Trưởng Làng has 2 votes in Trưa and Hành quyết. The seat menu shows
+  "Trưởng Làng: 2 vote" to everybody. (server/src/electionResult.ts)
+- Code: shared/src/filePhases.ts. A new day heading there needs an entry in
+  dayStepsByHeading, otherwise it is skipped.
+
+Night
+- One step per role, "Next" goes to the next one. Only roles in the setup
+  are called. Night 2+ repeats the "Đêm 2" list plus that night's own
+  steps. Pháp Sư Đen on odd nights, Pháp Sư Trắng on even nights.
+- A role is still called when its holder is dead or has no card dealt, so
+  players cannot guess from a missing step.
+- Only the called role and the moderator can chat, and only they see it.
+  Other players have the chat box disabled.
+- When a role is called, its players and the moderator get an automatic
+  private message from the moderator: "<role> ơi, dậy đi!". In the morning
+  everybody gets one. Other phases send none. Texts: server/src/wakeUp.ts.
+- Bầy Sói vote for a target. Tín Đồ vote Có/Không. Other roles tell their
+  choice to the moderator in chat. Only the moderator sees votes and result.
+
+Day
+- Sáng -> Trưa (vote, 2 min) -> Biện hộ (2 min) -> Hành quyết (Sống/Chết,
+  2 min) -> result (1 min) -> Chiều. A tie shows 1 min, then Chiều.
+- More than half Chết = dead. Next skips a timer. The dead can read but
+  not chat or vote.
+- In Biện hộ only the accused and the moderator can chat.
+- While a game runs, people without a seat can read but not chat.
+
+Chat
+- One chat per room, last 100 messages. Private: >_Name: message.
+- "Xóa" in a message's menu removes it.
+
+Right section
+- Players: "Ván chơi" = phase, countdown, name, seat, role, side, Trưởng
+  Làng, alive or dead, own vote. Moderator: "Quản trò" = phase, countdown, controls, votes. On a
+  phone held upright it is the third tab.
+
+Middle circle
+- Game info: phase, Quản trò, Trưởng Làng (2 vote), seats, dead, chosen
+  roles. Only the moderator also sees "Vai của mọi người" there.
+- Players: opens the game info. Moderator: menu "Thông tin ván" and
+  "Hủy ván" (same as "Kết thúc ván": stops the game at once, no confirm).
+
+Menu: Room list, Rules, Roles, Help, System.
+Help = how to play in the app. System = how it is built and hosted.
+
+
+============================================================
+4. HISTORY
+============================================================
+2026-12-21  First version
+2026-12-30  Room chat, waiting list, layout for phones, Tailscale link
+2026-12-31  Room list, shared phase, Rules and Help
+            Roles dialog with card images
+            Seats, moderator handover, Setup game, default roles
+            Game info when the middle circle is clicked
+            Day voting, private chat, remove message, Game Phases, System
+            Dealing roles, night steps, chat limits per phase, role votes
+            Right section for players ("Ván chơi"), countdown in it and in
+            the Quản trò section; table menu with "Hủy ván" for Quản trò
+            Testing checkbox
+            Automatic wake-up messages, no chat for waiting users
+            Trưởng Làng result in the chat and in the seat menu
+            Pick role phase, user info in the right section
+            Siêu Trộm swaps the role, Role History
+            Empty rooms are removed, blank page when not in a room
+
+
+============================================================
+5. WORKING RULES
+============================================================
+- Work directly on main, no feature branches. The owner cleans up main.
+- Commit and push only when the owner asks.
+- Stage by name; from data/ only phases.txt and default-setup.json
+  (memory.txt only if the owner agrees).
+- The owner handles the host key. Do not change it and never print it.
+- Editing server/ or shared/ restarts the running game: rooms and logins
+  survive, the chat box is emptied. Check that no game is running first.
+- Order when applying: shared, then web and server, then build the web.
+  Open tabs reload by themselves in about 30 seconds.
+- Before saying "done": typecheck, tests, build, a browser test with
+  several players, then check the local and the public link.
+- Code: no comments, clear names, smallest solution. Interface in
+  Vietnamese, menu and main buttons in English.
+- No confirm boxes for menu actions.
+
+
+============================================================
+PAUSED 2026-12-31 - HOW TO CONTINUE
+============================================================
+Everything is on main and live. Nothing half done.
+Room 1 when paused: Testing on, Đêm 1 - Song Sinh, 14 seats (seats 1 and 7
+taken), 14-card deck: 5 taken, 3 discarded, 6 left. The setup has no Siêu
+Trộm card. Next to test: Đêm 1 - Song Sinh and the phases after it.
+
+The rooms are saved in data/saved-state/ (committed by the owner's choice,
+only test accounts; do not print the logins).
+Restore, only when the owner asks:
+  1. node data/saved-state/restore.mjs        (from the repo folder)
+     Puts the saved rooms back and keeps other rooms. The rooms file from
+     before is copied to data/saved-state/rooms-before-restore.json.
+  2. Restart the server at once (npm run dev / play.bat, or save
+     server/src/index.ts), so it loads the file before it writes it again.
+  3. Somebody opens room 1 within 5 minutes, else it is removed as empty.
+     Old tabs log in by themselves. The chat box starts empty.
+Delete this block once restored.
+
+
+============================================================
+6. TO DO
+============================================================
+Next (from the owner's notes in docs/werewolf.txt)
+[ ] Simulate 14 players in Firefox, so the owner can test phase by phase
+
+Voice
+[ ] Voice chat. There is none yet, so nothing can be muted. First idea is
+    Discord, later LiveKit in the app. Mute by the same rule as chat
+    (server/src/chatRules.ts).
+
+Night and roles
+[ ] Moderator marks a player dead or alive again (Đánh dấu chết / Hồi
+    sinh). Needed now: a night death cannot be recorded. Also for
+    Sói Hoàng Tử (while Sói Trùm lives) and Thánh Nữ after a vote.
+[ ] Pick a target by clicking a seat for other roles, not only by chat
+[ ] Night results worked out by the app (protect, bite, poison, ...)
+[ ] Phases a player can use any time: Thương Phán Xét, Thánh Nữ,
+    Người Hòa Bình, Trưởng Làng re-vote. Shown only when activated.
+[ ] Trưởng Làng election also in a normal game (now only with Testing on)
+[ ] New election when Trưởng Làng dies
+[ ] Couple from Cupid: remember it, its own night step and chat
+[ ] Role changes during a game: Ma Gương, Tập Sự,
+    Kẻ Phản Bội, Nhân Bản, Sói Nguyền, ...
+[ ] Who holds which weapon. Now both Kiếm Sỹ and Thuật Sỹ are called for
+    Khiên Phản Vệ and Bình Ma Thuật.
+[ ] Say Rượu: no card yet; same dialog as Siêu Trộm (thiefStep)
+
+Voting and end of game
+[ ] Other vote weights (Dân Làng / Sói Trùm 1.5, ...)
+[ ] Win conditions and end of game
+
+Setup
+[ ] Own section for weapons, items and events
+[ ] Game Phases: show only the phases of the chosen roles
+
+Small things
+[ ] README says .env is read, but the server never loads it
+[ ] The night screens were tested in a phone-size browser window, not on
+    a real phone

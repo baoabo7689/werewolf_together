@@ -1,0 +1,13 @@
+[
+  { "name": "Dân Làng", "card": "004.DanLang", "count": 3 },
+  { "name": "Bảo Vệ", "card": "031.BaoVe", "count": 1 },
+  { "name": "Thuật Sỹ", "card": "033.ThuatSy", "count": 1 },
+  { "name": "Tu Sỹ Nguyền", "card": "043.TuSyNguyen", "count": 1 },
+  { "name": "Tiên Tri Sinh Mệnh", "card": "044.TienTriSinhMenh", "count": 1 },
+  { "name": "Sói Trùm", "card": "074.SoiTrum", "count": 1 },
+  { "name": "Sói Hoàng Tử", "card": "075.SoiHoangTu", "count": 1 },
+  { "name": "Sói Luân Hồi", "card": "052.SoiLuanHoi", "count": 1 },
+  { "name": "Ma Gương", "card": "083.MaGuong", "count": 1 },
+  { "name": "Cupid Chán Đời", "card": "084.CupidChanDoi", "count": 1 },
+  { "name": "Tín Đồ", "card": "095.TinDo", "count": 2 }
+]

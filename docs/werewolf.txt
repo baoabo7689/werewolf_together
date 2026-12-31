@@ -1,0 +1,398 @@
+
+=====================================================================================
+winget install --id Cloudflare.cloudflared
+
+
+[mở http://localhost:5173, mở nhiều tab để giả lập nhiều người.]
+http://localhost:5173/?host=uiN3aRy6AyEJiAiJQo7Sp2DP
+D:
+cd D:\Ps\BB\werewolf_together
+npm run build
+npm run dev
+
+
+[chạy như khi host thật, ở cổng 3000.]
+npm run build rồi npm start
+
+
+[chạy unit test / kiểm tra TypeScript.]
+npm test / npm run typecheck
+
+
+=====================================================================================
+
+Tôi có nhóm đồng nghiệp cũ hay chơi chung board game ma sói.
+Luật trò chơi như sau:
+https://docs.google.com/spreadsheets/d/1k9e2X3ciw6YoRNbLsKqnxJiRhxPG_fjl1bl3sKkYBF8/edit?gid=678263741#gid=678263741
+https://docs.google.com/spreadsheets/d/1k9e2X3ciw6YoRNbLsKqnxJiRhxPG_fjl1bl3sKkYBF8/edit?gid=888922819#gid=888922819
+https://docs.google.com/spreadsheets/d/1k9e2X3ciw6YoRNbLsKqnxJiRhxPG_fjl1bl3sKkYBF8/edit?gid=1926936124#gid=1926936124
+https://docs.google.com/spreadsheets/d/1k9e2X3ciw6YoRNbLsKqnxJiRhxPG_fjl1bl3sKkYBF8/edit?gid=1779065371#gid=1779065371
+Bây giờ công ty đã giải thể, mọi người không còn làm việc chung 
+nên tôi muốn dựng một trò chơi ma sói online để mọi người có thể cùng nhau tập trung chơi chung với nhau.
+Theo bạn nghĩ tôi nên dựng game theo cách nào:
+1. build web local ReactJS, host local, sau đó mọi người access dựa vào public IP 
+2. build ReactJS, host trên github.io [my page is: baoabo7689.github.io] 
+3. build game trên discord.
+
+Ý tưởng game như sau:
+Chia sẻ link game cho mọi người, mọi người access vào link.
+
+Khi mới vào sẽ hiện form cho mọi người nhập tên/password [+số phòng]
+tên sẽ hiển thị trong game
+[nếu có 1 người trong game trùng tên thì so sánh password 
+-> không trùng: báo lỗi, phải chọn tên khác 
+-> trùng password thì tiếp tục session 
+nếu không có người trong game trùng tên thì lưu lại tên/password để làm session
+một session nếu bị disconnect quá lâu, chẳng hạn hết 1 game thì clear đi]
+
+Sau khi nhập info, người chơi sẽ được đưa vào chung 1 room [có số phòng tương ứng]
+Page room có thiết kế như sau:
+
+Top header: bên trái là menu [Room list, Rules, Roles], bên phải là icon user [+ name]
+Separator
+Phần left: có 1 vùng hiển thị danh sách người chờ chơi game 
+Phần right: vùng hiển thị thông tin Quản trò [Moderator]
+	Icon-name người quản trò, trạng thái Connect/Disconnect 
+	[nếu 1 quản trò bị disconnect quá lâu, game sẽ chờ tới timeout 30 mins or 1 hours to cancel game]
+	Số lượng người chờ
+	Số lượng người chơi [input, quản trò nhập] 
+	Button Make game 
+Vùng giữa là bàn chơi hình tròn, sau khi quản trò nhập số người chơi 
+sẽ vẽ số lượng hình tròn nhỏ xung quanh hình tròn lớn [bàn chơi]
+người chờ sẽ được chọn 1 ô nhỏ để vào bàn [hoặc thoát khỏi bàn]
+Quản trò được phép chọn 1 người đang chờ để cho ngời đó làm quản trò mới 
+[nếu game chưa bắt đầu mà người đó disconnect thì quản trò đầu tiên, người host game sẽ phải quay lại làm quản trò]
+Quản trò có thể block 1 người không cho phép chọn chỗ tham gia game, 
+hoặc kick người đó ra khỏi bàn game [sau khi chọn chỗ trên bàn game]
+Giữa bàn game 1 là 1 vòng tròn hiển thị cho ngày/đêm, bên dưới là text hiển thị cho phase nào đang diễn ra. 
+
+
+Hãy lên plan để implement game.
+Cho tôi các bước tiếp theo 
+[tải danh sách roles, rules ra sao]
+[cách tổ chức các phase đêm ngày, thứ tự gọi thực hiện chức năng]
+[khung chat log, giao tiếp qua mic giữa các người chơi]
+[settle game, giải thích từng phase]
+
+
+=====================================================================================
+
+trong phòng, tôi cần 1 vùng chat để mọi người tương tác với nhau 
+tôi nên để vùng này ở đâu 
+tôi nghĩ 1 kênh chat, ở đó sẽ check điều kiện giữa người chat là gì tới server [tôi handle] 
+chat log sẽ lưu lại trên server [1 file log nào đó]
+sau đó phân phối logs tới user tương ứng
+vùng chatlog này nên nằm trên danh sách người chờ [bên trái]
+
+I want to use multiple tab to login with many accounts, current cannot.
+show names of people in room in waiting list
+
+Refuse the second admin while the first is online, with a message such as "Phòng đã có Quản trò: A".
+
+
+
+=====================================================================================
+Button [Room list]
+Room list is button, when list will show a modal with available rooms [all created by login user] sorted by room name. 
+In each room info, show game status [game phase: day/night + phase], 
+number of users in that room, and indicator that user in that room or not [because there many tabs used]
+With this require, maybe we need store room info when user join a room, update status for each room, 
+so store data in D:\Ps\BB\werewolf_together\data
+
+make room info can be click to switch or join [if not in that room]
+
+this log chat limit to 100 logs, older will remove
+
+
+Button Rules 
+When click show a modal with rules 
+Can you get the rules in D:\Ps\BB\werewolf_together\docs\werewolf.xlsx
+and create sections [game plays] with detail rules?
+
+Add button Help
+When click show modal with some section:
+Guide to play [some tip/trick]
+Guide to use system 
+...
+
+
+Rules/Help
+when scroll to bottom will automatically to next section
+
+
+can you get resources from https://baoabo7689.github.io/werewolf/cards
+then store it to D:\Ps\BB\werewolf_together\resources\roles?
+then make button Roles when click will open modal to show roles 
+[paging 18 roles/page]
+each role when click show more info:
+Role name: rules, ...
+
+
+make each seat can be click show context menu: sit, stand [others will added later] both disable when game started/runninng.
+and when moderate change number of seat, all user will be waiting [remove from seats]
+when user sit, show name on that seat [maybe a text right of it]
+
+
+Moderate cant take seat [disable sit and stand for moderate]
+add button kick to context menu for moderate to kick user from a seat
+and moderate can choose user in waiting list to make him become moderate, then old moderate will become waiting user in room
+
+button Làm quản trò will also be context menu and no need confirm when I click it
+when chosen to new moderate, update view of user
+
+
+combine into 1 row [button with text Set, shotern textbox number not too long, title for explanation]
+
+add button setup game, when click open modal to setup game 
+in that modal, have button roles: click show all roles [no need paging]
+with checkbox and textbox for input number of duplications [default is 1]
+When selecting [should validate not exceed total seats]
+and button Finish setup
+add button start game next to [setup game] button 
+note: Bảo vật, vũ khí, event không tính là role. những này sẽ được chọn trong section khác
+
+some roles not count as 1 user [because they will pick left cards after first distribute]
+and maybe the cards not used will be discarded.
+the list is: Siêu Trộm, Say Rượu [this role not available yet]
+So we will allow to select larger than number of seats, 
+and have modal for those users choose random when reach phase [implement later]
+
+
+make default setup info roles for me 
+Dân Làng ×3, Bảo Vệ ×1, Thuật Sỹ ×1, Tu Sỹ Nguyền ×1, Tiên Tri Sinh Mệnh ×1, Sói Trùm ×1, Sói Hoàng Tử ×1, Sói Luân Hồi ×1, Ma Gương ×1, Cupid Chán Đời ×1, Tín Đồ ×2
+to D:\Ps\BB\werewolf_together\data
+this can push to github
+
+
+middle circle can be clicked by all [moderate, player] to view current game info [setup roles, phase, ...]
+even game not started yet
+
+
+moderate or user can click to each other to show context menu:
+private chat > show guide to make private chat 
+[for example: input >_userName: message to chat input]
+so update function show chat log to correct distribute 
+log to correct user 
+and make text of private chat with different color 
+to public chat 
+Should inform user when input incorrect userName.
+
+
+add Guide to explain System structure, flow to run/host this 
+maybe after Help?
+
+in chat log, user can select to remove it [context menu: Xóa]
+
+
+
+I want test the game flow now. 
+So you no need check condition [number of player is enough, ...] or not.
+
+
+each phase will have related roles can be chat with moderate 
+other roles will be disable chat/mute voice in that phase.
+some role need vote on that phase.
+and you store memory from begin to now 
+for me to later working with you 
+into D:\Ps\BB\werewolf_together\data\memory.txt
+that will keep track some works need do later also
+
+
+add right section for normal user 
+add Count down to right section [in Quản Trò panel, right section for normal user]
+
+
+add cancel game in context menu when click to table for moderate
+
+
+add checkbox testing in moderate panel 
+this will enable testing: skip checking number player, phase, time, ...
+when click Next [phase] will show phase in order of defined file 
+and treat moderate as one related role in each phase 
+
+when start each phase, there will be have automatical message [private]
+to related players [marked as from moderate] ask: Wake up 
+when game running, waiting user cannot chat 
+
+
+add vote context menu in this phase
+this phase each player have 1 vote only 
+moderate can see total vote of each player [in context menu]
+
+after vote, also can vote other, later override the result 
+add result message to log chat [marked as from moderate]
+to inform the vote result 
+[show name become Trưởng Làng, and summary vote count of each player with who vote for]
+also when player click 1 player: context menu will display his info 
+[Trưởng Làng: 2 vote, ...]
+
+when a room have 0 user left, remove that room. 
+if user not in any room display blank section below header 
+
+change text Số phiếu thành Bị vote: 1 phiếu cho rõ nghĩa
+add separator between info and action
+
+not distribute roles yet? why assigned?
+move dealing to start of Đêm 1. and also move that section to bottom of moderate panel
+
+
+add phase Đêm 1 - Pick role
+this will auto open modal with number of card = number roles moderate selected
+player pick 1 card: if selected by other [that server reponse disable that card]
+if not selected, reveal role info for that player and send to others to disable that card.
+moderate testing can open many cards 
+
+add user info into right panel [Trưởng Làng 2 vote, role, ...]
+
+reset room 1 phase to phase Đêm 1 - Pick role
+
+
+when close this popup, cant open it again?
+add button reveal all for moderate, add also add info user selected on card.
+
+Siêu Trộm phase:
+open modal with remain card [not selected yet]
+pick 1, and replace current role into that new role 
+In right info add Role History > click show the order of changed roles 
+
+move info in image and role list in bottom into game info [modal open when click Thông tin ván context menu
+
+normal user cant open role info to view?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=====================================================================================
+
+the list not count as 1 user is: Siêu Trộm, Say Rượu, Cupid [this role not available yet]
+
+
+add section in modal [Setup Game] name [Game Phases]
+stored in D:\Ps\BB\werewolf_together\data\phases.txt 
+I will ask you to update when I want.
+Now create it with below info: 
+
+Ngày 0 - Chuẩn bị: 
+Mọi người có thể tự do chat, chọn seat.
+Quản trò sẽ setup game [roles, ...]
+
+Đêm 1 - Cupid
+....
+
+Give me suggest order from file werewolf.xlsx
+each role must have separate phase, so split phases again
+
+
+Đêm 1 - Cupid [end đêm]
+Thông báo có bị bắt hay chưa 
+
+Ngày 1 - Trưa:
+2 phút để mọi người vote người bị nghi ngờ bằng cách click vào người trên bàn chơi > context menu Vote 
+lựa chọn sau sẽ override lựa chọn trước 
+
+Ngày 1 - Biện hộ:
+Nếu có nhiều người cùng có số phiếu nhiều nhất: hiện kết quả hòa giữa bàn game trong 1 phút
+Ngược lại, người có số phiếu nhiều nhất hiện tên giữa bàn.
+Có 2 phút để người đó biện hộ 
+
+Ngày 1 - Hành quyết:
+2 phút để mọi người vote Sống/Chết [hiện ngay dưới phase name] 
+Sau đó tính phiếu hiện bên vùng Quản Trò tổng phiếu Sống/Chết
+nếu [tổng phiếu Chết] / [tổng tất cả phiếu] > 0.5 thì kết quả là chết 
+người đó đánh dấu là chết, không được thao tác trong game nữa
+kết quả hiển thị trong vòng 1 phút giữa bàn game 
+
+phase [Trưa - Biện hộ - Hành Quyết] sẽ diễn ra tất cả các ngày trừ khi Quản Trò skip bằng cách bấm Next vùng Quản trò 
+
+check role list to find any role missed phase 
+
+some phases, player can active anytime. so that phase will appear when user active 
+add section for those in setup/guide 
+add remain missing phase 
+
+
+I currently open game on firefox, can you simulating 14 player for me with firefox?
+And show me view of moderate 
+[you also simulate all game events from all players]
+
+
+chat that any issues with big log files.
+
+
+can I see repo https://github.com/baoabo7689/werewolf_together
+for others to clone and contribute with me? 
+	Okie
+
+
+
+store current state [room 1, ...]
+I will ask you restore later, and work on new session to reduce token used. 
+Now I will pause.
+	Open a new session and write: "restore werewolf_together room 1 and continue".
+	The new session will find the restore steps and the to-do list in data/memory.txt. I also added a restore script and tried it on a test copy.
+	After restoring, open room 1 within 5 minutes, or it gets removed as an empty room.
+	
+	Ask me to restore first, and when I say it's done, double-click docs/play.bat. 
+	It starts the game and opens the public link.
+
+
+commit all files [include ignored, this not sensitive now] and push
+
+
+
+
+
+
+
+
+
+
+
+=====================================================================================
+
+code in D:\Ps\BB\werewolf_together
+I have code https://github.com/baoabo7689/werewolf_together
+how to add workflow that build static result that can run on github page directly?
+
+
+can we change to remove server, make static work? 
+for ex: add some javascript do login, ....
+I have idea that I will inform my public IP to members via telegram
+and each member will input this ip to login page [need add new input here]
+each request then call via this IP
+this will make static work?
+
+any way other: deploy to free server?
+cloudflared local 
+
+
+
+winget install --id Tailscale.Tailscale
+tailscale up
+tailscale funnel 3000
+
+
+
+=====================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
